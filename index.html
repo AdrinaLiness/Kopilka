@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Копилка">
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D0%9A%D0%BE%D0%BF%D0%B8%D0%BB%D0%BA%D0%B0%20%E2%80%94%20%D0%BC%D0%BE%D0%B9%20%D1%82%D1%80%D0%B5%D0%BA%D0%B5%D1%80%22%2C%22short_name%22%3A%22%D0%9A%D0%BE%D0%BF%D0%B8%D0%BB%D0%BA%D0%B0%22%2C%22description%22%3A%22%D0%A2%D1%80%D0%B5%D0%BA%D0%B5%D1%80%20%D0%B4%D0%BE%D1%85%D0%BE%D0%B4%D0%BE%D0%B2%2C%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%BE%D0%B2%2C%20%D0%BA%D0%BE%D1%80%D0%BC%D0%BE%D0%B2%2C%20%D0%B4%D1%80%D0%BE%D0%BF%D0%BE%D0%B2%20%D0%B8%20%D1%86%D0%B5%D0%BB%D0%B5%D0%B9%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%23f0f2f5%22%2C%22theme_color%22%3A%22%232ecc71%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2527%2520viewBox%253D%25270%25200%2520512%2520512%2527%253E%253Crect%2520width%253D%2527512%2527%2520height%253D%2527512%2527%2520rx%253D%2527110%2527%2520fill%253D%2527%25232ecc71%2527%252F%253E%253Ctext%2520x%253D%2527256%2527%2520y%253D%2527350%2527%2520font-size%253D%2527290%2527%2520text-anchor%253D%2527middle%2527%253E%25F0%259F%2590%25B7%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%2C%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2527%2520viewBox%253D%25270%25200%2520512%2520512%2527%253E%253Crect%2520width%253D%2527512%2527%2520height%253D%2527512%2527%2520rx%253D%2527110%2527%2520fill%253D%2527%25232ecc71%2527%252F%253E%253Ctext%2520x%253D%2527256%2527%2520y%253D%2527350%2527%2520font-size%253D%2527290%2527%2520text-anchor%253D%2527middle%2527%253E%25F0%259F%2590%25B7%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22maskable%22%7D%5D%7D">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="chart.umd.min.js"></script>
 <style>
   :root {
     --bg: #f0f2f5; --card: #fff; --text: #1a1a1a; --muted: #888; --border: #eee;
@@ -151,6 +151,14 @@
 
   @media (max-width: 500px) { table { font-size: 12px; } th, td { padding: 4px 2px; } .tab { font-size: 12px; padding: 8px 4px; } }
 </style>
+<script>
+/* [KOPILKA ANDROID] страховка: если Chart недоступен — стаб-заглушка */
+window.addEventListener('error', function(e){
+  if (e && e.message && /Chart is not defined/i.test(e.message)) {
+    console.warn('[KOPILKA ANDROID] Chart.js недоступен — графики отключены');
+  }
+}, true);
+</script>
 </head>
 <body>
 
@@ -185,10 +193,10 @@
     <h3>➕ Добавить день</h3>
     <div class="row">
       <input type="date" id="date">
-      <input type="number" id="hours" placeholder="Часы" step="0.1" min="0">
-      <input type="number" id="earned" placeholder="Заработок ₽" step="1" min="0">
-      <input type="number" id="tip" placeholder="💛 Чаевые, ₽" step="1" min="0">
-      <input type="number" id="orders" placeholder="🛵 Заказы, шт" step="1" min="0">
+      <input type="text" inputmode="decimal" id="hours" placeholder="Часы">
+      <input type="text" inputmode="decimal" id="earned" placeholder="Заработок ₽">
+      <input type="text" inputmode="decimal" id="tip" placeholder="💛 Чаевые, ₽">
+      <input type="text" inputmode="decimal" id="orders" placeholder="🛵 Заказы, шт">
     </div>
     <input type="text" id="category" list="categoryList" placeholder="Категория (напр. Курьер)" value="Курьер">
     <datalist id="categoryList"></datalist>
@@ -215,7 +223,7 @@
         <option value="earned">💰 Заработать ₽</option>
         <option value="shifts">📅 Отработать смен</option>
       </select>
-      <input type="number" id="eventTarget" placeholder="Сколько" min="1" step="1">
+      <input type="text" inputmode="decimal" id="eventTarget" placeholder="Сколько">
     </div>
     <div class="row">
       <input type="text" id="eventReward" placeholder="Бонус (напр. +1500 ₽, шаурма)">
@@ -255,7 +263,7 @@
       <button id="installBtn" onclick="installApp()">📲 Установить на телефон</button>
     </div>
     <div class="muted" id="installStatus" style="margin-bottom:4px"></div>
-    <div class="muted">Напомню в выбранное время, если за сегодня ещё нет записи. Если Копилка была закрыта — напомню сразу при открытии.</div>
+    <div class="muted">Напомню в выбранное время. В приложении — нативным будильником, даже если Копилка закрыта; на сайте — пока вкладка открыта. Если день уже отмечен — лишнего не пришлю (в приложении напоминание приходит по будильнику ежедневно).</div>
   </div>
 
   <div class="card">
@@ -304,15 +312,15 @@
     <div class="row">
       <div style="flex:1;min-width:0">
         <div class="muted" style="font-size:11px;margin:0 0 2px 4px">Средняя смена, ₽</div>
-        <input type="number" id="calcAvgShift" step="10" min="0" oninput="calcRecalc()">
+        <input type="text" inputmode="decimal" id="calcAvgShift" oninput="calcRecalc()">
       </div>
       <div style="flex:1;min-width:0">
         <div class="muted" style="font-size:11px;margin:0 0 2px 4px">Смен в неделю</div>
-        <input type="number" id="calcShiftsWeek" step="0.5" min="0" oninput="calcRecalc()">
+        <input type="text" inputmode="decimal" id="calcShiftsWeek" oninput="calcRecalc()">
       </div>
       <div style="flex:1;min-width:0">
         <div class="muted" style="font-size:11px;margin:0 0 2px 4px">Часов в смене</div>
-        <input type="number" id="calcHoursShift" step="0.5" min="0" oninput="calcRecalc()">
+        <input type="text" inputmode="decimal" id="calcHoursShift" oninput="calcRecalc()">
       </div>
     </div>
     <div class="stat"><span>📅 В неделю:</span><b><span id="calcWeek">0</span> ₽</b></div>
@@ -339,7 +347,7 @@
   <div class="card">
     <h3>📅 План/факт по неделям</h3>
     <div class="muted" style="margin-bottom:8px">
-      План на неделю: <input type="number" id="weeklyPlanInput" value="3500" style="width:80px;display:inline-block;padding:4px 8px;margin:0;font-size:14px" onchange="saveWeeklyPlan()"> ₽
+      План на неделю: <input type="text" inputmode="decimal" id="weeklyPlanInput" value="3500" style="width:80px;display:inline-block;padding:4px 8px;margin:0;font-size:14px" onchange="saveWeeklyPlan()"> ₽
     </div>
     <div class="progress-bar"><div class="progress-fill blue" id="weekProgressFill"></div><div class="progress-text" id="weekProgressText">0%</div></div>
     <table id="weeklyTable">
@@ -398,9 +406,12 @@
 
   <div class="card">
     <h3>💾 Резервные копии</h3>
+    <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="importData(event)">
+    <button class="secondary" onclick="document.getElementById('restoreFile').click()">📂 Выбрать файл — восстановить копию</button>
     <button class="secondary" onclick="vaultBtn()">🔐 Зашифрованная резервная копия</button>
+    <button class="secondary" onclick="transferExport()">📤 Создать файл переноса (JSON)</button>
     <button class="danger" onclick="resetAll()">Удалить все данные</button>
-    <div class="muted" style="margin-top:8px">Данные хранятся в браузере. Делай копии только через 🔐 зашифрованное хранилище — они защищены кодом, и их не прочитать без него.</div>
+    <div class="muted" style="margin-top:8px">Перенос на другой телефон/комп: «📤 Создать файл переноса» здесь → «📂 Выбрать файл — восстановить копию» там. Данные хранятся в браузере/приложении, интернет не нужен. Понимаются ЛЮБЫЕ копии Копилки: файл переноса, резервная копия и даже копии старой ПК-версии 1.4.</div>
   </div>
 
   <div class="card" id="vaultCard" style="display:none">
@@ -420,27 +431,13 @@
       <div class="muted" style="margin-bottom:8px">Открыто. Сохранения зашифрованы кодом — скачанный файл без кода не прочитать.</div>
       <div class="row">
         <button onclick="vaultSnapshot()">💾 Сохранить копию</button>
-        <button class="secondary" onclick="vaultCloudSave()">☁️ Копия в GitHub</button>
       </div>
       <div class="row" style="margin-top:6px">
         <button class="secondary" onclick="document.getElementById('vaultImportFile').click()">📥 Загрузить файл</button>
       </div>
       <input type="file" id="vaultImportFile" accept=".json" style="display:none" onchange="vaultImport(event)">
       <div id="vaultList" style="margin-top:8px"></div>
-      <div id="ghCloud" style="margin-top:10px"></div>
-      <div id="ghSetup" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--input-border)">
-        <div class="muted" style="margin-bottom:6px">Копии будут загружаться в <b>закрытый</b> репозиторий. Нужен токен: github.com → Settings → Developer settings → Personal access tokens → Fine-grained tokens → только этот репозиторий, право «Contents: Read and write». Файлы зашифрованы кодом — даже GitHub не прочитает их.</div>
-        <input type="text" id="ghUser" placeholder="Логин GitHub (напр. Kira0784)" style="width:100%;margin-bottom:6px">
-        <input type="text" id="ghRepo" placeholder="Имя закрытого репозитория (напр. Kopilka-backup)" style="width:100%;margin-bottom:6px">
-        <input type="text" id="ghBranch" placeholder="Ветка (обычно main)" style="width:100%;margin-bottom:6px">
-        <input type="text" id="ghDir" placeholder="Папка в репозитории (напр. kopilka-backups)" style="width:100%;margin-bottom:6px">
-        <input type="password" id="ghToken" placeholder="Токен (github_pat_… или ghp_…)" style="width:100%;margin-bottom:8px">
-        <div class="row">
-          <button onclick="ghSaveSetup()">💾 Сохранить и проверить</button>
-          <button class="ghost" onclick="ghCloseSetup()">Отмена</button>
-        </div>
-        <div class="muted" id="ghSetupMsg" style="margin-top:6px"></div>
-      </div>
+      <div class="muted" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--input-border)">☁️ Облачное сохранение — заглушка. В планах: резервная копия на любой NAS-сервер (WebDAV/SMB).</div>
       <div class="row" style="margin-top:8px">
         <button class="ghost" onclick="vaultLock()">🔒 Закрыть</button>
         <button class="ghost" onclick="vaultChangePin()">🔁 Сменить код</button>
@@ -462,7 +459,7 @@
     <div class="stat"><span>Осталось:</span><b><span id="piggyGoalLeft">0</span> ₽</b></div>
     <div class="stat"><span>До дедлайна:</span><b><span id="piggyGoalDays">—</span></b></div>
     <div class="row" style="margin-top:8px">
-      <input type="number" id="piggyGoalInput" placeholder="Главная цель, ₽">
+      <input type="text" inputmode="decimal" id="piggyGoalInput" placeholder="Главная цель, ₽">
       <input type="date" id="piggyDeadlineInput">
     </div>
     <button class="secondary" onclick="saveGoalFromPiggy()">Сохранить главную цель</button>
@@ -502,7 +499,7 @@
       <input type="text" id="wishEmoji" placeholder="Эмодзи (или жми выше)" maxlength="4">
       <input type="text" id="wishName" placeholder="Название (напр. Наушники)">
     </div>
-    <input type="number" id="wishPrice" placeholder="Цена, ₽" step="1" min="0">
+    <input type="text" inputmode="decimal" id="wishPrice" placeholder="Цена, ₽">
     <button onclick="addWish()">Добавить цель</button>
   </div>
 
@@ -525,51 +522,7 @@
 
 
 
-<!-- 🗂 СЕКРЕТНАЯ ПАПКА (файлы) — вход по ключу шифрования -->
-  <div class="card" style="border:1px dashed var(--input-border)">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <h3 style="margin:0">🗂 Секретная папка</h3>
-      <button class="ghost mini-btn" onclick="fvToggle()" title="Открыть Секретную папку">🔐</button>
-    </div>
-    <div id="fvGate" style="display:none;margin-top:8px">
-      <div class="muted" style="margin-bottom:6px">Чтобы попасть в Секретную папку, введи ключ шифрования. Забыл его? Жми «🗝 Показать ключ» ниже — секретное меню откроется внизу вкладки «Накрутка» (пока курица жива, меню открывается и 4 тапами по ней).</div>
-      <input type="password" id="fvKeyInput" placeholder="Ключ шифрования" style="width:100%;margin-bottom:8px" autocomplete="off">
-      <button onclick="fvUnlock()">🔓 Открыть папку</button>
-      <div class="row" style="margin-top:8px"><button class="ghost" onclick="secretMenuReveal()">🗝 Показать ключ</button><span class="muted" style="font-size:12px;align-self:center">забыл ключ — покажу</span></div>
-    </div>
-    <div id="fvPanel" style="display:none;margin-top:8px">
-      <div class="muted" style="margin-bottom:8px">Здесь лежат <b>любые файлы</b>: txt, word, фото, видео и т.д. Каждый файл шифруется твоим ключом перед загрузкой — на GitHub он попадает уже зашифрованным. Один файл — до 90 МБ (жёсткий лимит GitHub — 100 МБ на файл, больше он не хранит вообще, так что видео на сотни МБ сначала сожми).</div>
-      <div id="fvSetup" style="display:none">
-        <div class="muted" style="margin-bottom:6px">Файлы будут загружаться в <b>закрытый</b> репозиторий GitHub. Заведи для них новый (как Kopilka-backup, только Private): в токене должно быть право доступа и к этому репозиторию — «Contents: Read and write».</div>
-        <input type="text" id="fvUser" placeholder="Логин GitHub (напр. Kira0784)" style="width:100%;margin-bottom:6px">
-        <input type="text" id="fvRepo" placeholder="Имя закрытого репозитория (напр. Kopilka-files)" style="width:100%;margin-bottom:6px">
-        <input type="text" id="fvBranch" placeholder="Ветка (обычно main)" style="width:100%;margin-bottom:6px">
-        <input type="text" id="fvDir" placeholder="Папка в репозитории (напр. secret-files)" style="width:100%;margin-bottom:6px">
-        <input type="password" id="fvToken" placeholder="Токен (github_pat_… или ghp_…)" style="width:100%;margin-bottom:8px">
-        <div class="row">
-          <button onclick="fvSaveSetup()">💾 Сохранить и проверить</button>
-          <button class="ghost" onclick="fvCloseSetup()">Отмена</button>
-        </div>
-        <div class="muted" id="fvSetupMsg" style="margin-top:6px"></div>
-      </div>
-      <div id="fvMain" style="display:none">
-        <div class="muted fv-status" style="margin:0 0 6px"></div>
-        <input type="file" id="fvFileInput" multiple style="display:none" onchange="fvUpload(event)">
-        <div class="row" style="margin-bottom:6px">
-          <button onclick="document.getElementById('fvFileInput').click()">➕ Добавить файлы</button>
-        </div>
-        <div class="row">
-          <button class="ghost" onclick="fvRefresh()">🔄 Обновить</button>
-          <button class="ghost" onclick="fvOpenSetup()">⚙️ Настройки</button>
-          <button class="ghost" onclick="fvDisconnect()">✖ Отключить</button>
-        </div>
-        <div class="muted" id="fvProgress" style="margin:6px 0"></div>
-        <div id="fvList" style="margin-top:4px"></div>
-      </div>
-    </div>
-  </div>
-
-<!-- 🪦 Памятник курице — тихая строка в конце вкладки «Копилка» (видна, только когда курицы нет) -->
+ — тихая строка в конце вкладки «Копилка» (видна, только когда курицы нет) -->
   <div id="chickenMemorial" onclick="memorialClick()" title="Памятник курице" style="display:none;text-align:center;padding:9px 12px;margin:0 0 10px;border:1px dashed var(--input-border);border-radius:12px;color:var(--muted);font-size:12px;cursor:pointer;user-select:none">
     🪦 <span id="memorialLine">Здесь жила курица</span>
   </div>
@@ -596,7 +549,7 @@
     <h3>🍗 Выдать корм</h3>
     <div class="row">
       <input type="date" id="feedDate">
-      <input type="number" id="feedDays" min="1" max="365" value="21"
+      <input type="text" inputmode="numeric" id="feedDays" value="21"
              style="flex:0 0 92px" title="На сколько дней хватит корма">
       <button onclick="giveFeed()">Выдал корм сегодня</button>
     </div>
@@ -639,10 +592,10 @@
     <h3>🎮 Добавить игру</h3>
     <input type="text" id="gameName" placeholder="Название игры (напр. War Thunder)">
     <div class="row">
-      <input type="number" id="gameReal" placeholder="Реальные часы" step="0.1" min="0">
-      <input type="number" id="gameTarget" placeholder="Нужно накрутить, ч" step="0.1" min="0">
+      <input type="text" inputmode="decimal" id="gameReal" placeholder="Реальные часы (2.5 или 2,5)">
+      <input type="text" inputmode="decimal" id="gameTarget" placeholder="Нужно накрутить, ч">
     </div>
-    <input type="number" id="gameGrinded" placeholder="Уже накручено, ч (можно оставить пустым)" step="0.1" min="0">
+    <input type="text" inputmode="decimal" id="gameGrinded" placeholder="Уже накручено, ч (можно оставить пустым)">
     <button onclick="addGame()">Добавить игру</button>
   </div>
 
@@ -658,22 +611,7 @@
 
   <div id="gamesList"></div>
 
-  <!-- 🗝 Секретное меню — открывается 4 тапами по курице -->
-  <div class="card" id="secretMenuCard" style="display:none">
-    <h3>🗝 Секретное меню</h3>
-    <div class="muted" style="margin-bottom:8px">Это ключ шифрования для <b>Секретной папки</b> (вкладка «Копилка» — кнопка 🔐). Введи его там, чтобы открыть папку. <b>Запиши ключ в надёжное место</b> — без него зашифрованные файлы не прочитать!</div>
-    <div id="secretKeyBox" style="font-family:monospace;font-size:16px;font-weight:700;letter-spacing:1px;text-align:center;padding:10px;background:var(--table-head);border-radius:8px;margin-bottom:8px;word-break:break-all">••••-••••-••••-••••-••••</div>
-    <div class="row">
-      <button class="secondary" id="secretKeyToggleBtn" onclick="secretKeyToggle()">👁 Показать</button>
-      <button class="secondary" onclick="secretKeyCopy()">📋 Скопировать</button>
-    </div>
-    <div class="row" style="margin-top:6px">
-      <button class="ghost" onclick="secretKeyCustom()">✏️ Ввести свой ключ</button>
-    </div>
-    <div class="muted" style="margin-top:8px">Это меню открывается 4 тапами по курице 🐔 (вкладка «Корм»), 4 тапами по памятнику 🪦 в конце вкладки «Копилка» (когда курицы уже нет) или кнопкой «🗝 Показать ключ» в Секретной папке.</div>
-  </div>
 
-</div><!-- /page-hours -->
 
 <!-- 📲 Модалка установки на телефон -->
 <div class="modal-backdrop" id="installModal" onclick="installModalBackdropClick(event)">
@@ -728,47 +666,8 @@ const THEME_KEY = 'income_tracker_theme';
 const ACTIVE_TAB_KEY = 'income_tracker_tab';
 
 let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"goal":100000,"deadline":"2027-03-07","weeklyPlan":3500}');
+let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null') || { goal: 100000, weeklyPlan: 3500, deadline: localDateStr(new Date(Date.now() + 123 * 86400000)) }; // дедлайн по умолчанию — сегодня + 123 дня (ничьё личное)
 let feeds = JSON.parse(localStorage.getItem(FEED_KEY) || '[]');      // [{id, date, endDate}]
-// 🐔 Одноразовая подгонка под реального CS2-питомца «Королева Инферно» (v8):
-//   1) стартовый корм из набора яйца: 05.10.2026 → 28.10.2026 (18.11 минус ~3 недели);
-//   2) пачка корма, взятая хозяином 09.10.2026: действует до 18.11.2026 (по консоли);
-//   3) вторая пачка, взятая хозяином 31.10.2026: действует до 21.12.2026 (по консоли: 21.12 14:28 UTC).
-// Пачка начала расходоваться, когда кончился стартовый корм (28.10), — выдачи 28.10 НЕ было.
-// Даты вручную не редактируются: после каждого нового корма хозяин пишет, до какого числа
-// хватает, — точная дата подгоняется обновлением (следующей миграцией).
-const CS2_HATCH = '2026-10-05';
-const CS2_STARTER_END = '2026-10-28';  // стартовый корм кончился (18.11 − 3 недели)
-const CS2_PACK1_FED = '2026-10-09';    // день, когда хозяин взял первую пачку
-const CS2_PACK1_END = '2026-11-18';    // Food Expiration по консоли после пачки 1
-const CS2_PACK2_FED = '2026-10-31';    // день, когда хозяин взял вторую пачку (уточнено: 31.10, не 30.10)
-const CS2_PACK2_END = '2026-12-21';    // Food Expiration по консоли после пачки 2
-function syncCs2Feed() {
-  const FLAG = 'income_tracker_feed_cs2_sync_v8';
-  try {
-    // Точечная правка без смены версии: хозяин уточнил, что вторая пачка взята 31.10,
-    // а не 30.10. Если миграция v8 уже отработала и оставила запись «30.10 → 21.12» —
-    // переносим её на 31.10 (идемпотентно: после правки паттерн больше не совпадает).
-    let fixed = false;
-    for (const f of feeds) {
-      if (!f.starter && f.date === '2026-10-30' && f.endDate === CS2_PACK2_END) {
-        f.date = CS2_PACK2_FED;
-        fixed = true;
-      }
-    }
-    if (fixed) { saveFeeds(); showToast('🐔 Уточнено: вторая пачка взята 31.10 (не 30.10) — действует до 21.12.2026'); }
-    if (localStorage.getItem(FLAG)) return;
-    localStorage.setItem(FLAG, '8');
-    feeds = [
-      { id: Date.now() - 2, date: CS2_HATCH, endDate: CS2_STARTER_END, starter: true }, // стартовый корм из яйца (не выдавался хозяином)
-      { id: Date.now() - 1, date: CS2_PACK1_FED, endDate: CS2_PACK1_END },              // пачка 1 от 09.10 → до 18.11
-      { id: Date.now(), date: CS2_PACK2_FED, endDate: CS2_PACK2_END }                   // пачка 2 от 31.10 → до 21.12
-    ];
-    saveFeeds();
-    showToast('🐔 Корм подогнан: 🥚 начальный до 28.10, пачка 1 до 18.11, пачка 2 (от 31.10) до 21.12.2026');
-  } catch (e) { /* тихо — не мешаем приложению */ }
-}
-syncCs2Feed();
 let drops = JSON.parse(localStorage.getItem(DROPS_KEY) || '[]');     // [{id, date, name, price, source}]
 let games = JSON.parse(localStorage.getItem(GAMES_KEY) || '[]');      // [{id, name, real, target, grinded}]
 let wishes = JSON.parse(localStorage.getItem(WISHES_KEY) || '[]');    // [{id, emoji, name, price, saved, bought, boughtDate, createdAt}]
@@ -795,8 +694,20 @@ function saveIncome() { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries
 function saveFeeds() { localStorage.setItem(FEED_KEY, JSON.stringify(feeds)); }
 function saveDrops() { localStorage.setItem(DROPS_KEY, JSON.stringify(drops)); }
 function saveGames() { localStorage.setItem(GAMES_KEY, JSON.stringify(games)); }
+// numFrom: parseFloat, который понимает запятую («12,5» → 12.5) — для русской раскладки
+function numFrom(v) {
+  if (v === null || v === undefined) return NaN;
+  const s = String(v).trim().replace(/\s+/g, '').replace(',', '.');
+  if (!s) return NaN;
+  return parseFloat(s);
+}
+// В приложении (WebView) доступен нативный мост Android — уведомления идут через него
+const APP_MODE = (function () {
+  try { return typeof Android !== 'undefined' && Android !== null && typeof Android.downloadFile === 'function'; }
+  catch (e) { return false; }
+})();
 function saveWeeklyPlan() {
-  settings.weeklyPlan = parseFloat(document.getElementById('weeklyPlanInput').value) || 3500;
+  settings.weeklyPlan = numFrom(document.getElementById('weeklyPlanInput').value) || 3500;
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   renderIncome();
 }
@@ -834,7 +745,7 @@ function switchTab(name) {
 // ============ ДОХОД (как было) ============
 function quickAdd(field, val) {
   const el = document.getElementById(field);
-  el.value = (parseFloat(el.value) || 0) + val;
+  el.value = (numFrom(el.value) || 0) + val;
 }
 function giftToggle(on) {
   const cat = document.getElementById('category');
@@ -852,9 +763,9 @@ function fillLastShift() {
 }
 function addEntry() {
   const date = document.getElementById('date').value;
-  const hours = parseFloat(document.getElementById('hours').value) || 0;
-  const earned = parseFloat(document.getElementById('earned').value) || 0;
-  const tip = parseFloat(document.getElementById('tip').value) || 0;
+  const hours = numFrom(document.getElementById('hours').value) || 0;
+  const earned = numFrom(document.getElementById('earned').value) || 0;
+  const tip = numFrom(document.getElementById('tip').value) || 0;
   const orders = parseInt(document.getElementById('orders').value, 10) || 0;
   const isGift = document.getElementById('isGift').checked;
   let category = (document.getElementById('category').value || '').trim();
@@ -1284,8 +1195,8 @@ function renderChicken() {
   });
   if (feeds.length === 0) tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#888">Корм ещё не выдавался</td></tr>';
 
-  // Активный корм — самый свежий из действующих: новый корм перекрывает старый (как слот еды в CS2),
-  // поэтому из непросроченных берём тот, у которого дата окончания максимальна
+  // Активный корм — с самой ПОЗДНЕЙ датой конца среди действующих:
+  // пачки складываются, курица сыта до конца последней
   const activeFeed = feeds.filter(f => f.endDate >= today).sort((a,b) => b.endDate.localeCompare(a.endDate))[0];
 
   const emoji = document.getElementById('chickenEmoji');
@@ -1386,7 +1297,6 @@ const MEMORIAL_QUOTES = {
     'Терпение у курицы не бесконечное. Кормушка — святое.'
   ]
 };
-let memorialTaps = 0, memorialTapTimer = null;
 
 function memorialData() {
   const gone = chickenGone();
@@ -1433,19 +1343,17 @@ function memorialOpen() {
 }
 
 function memorialClick() {
-  memorialTaps++;
-  clearTimeout(memorialTapTimer);
-  memorialTapTimer = setTimeout(() => { memorialTaps = 0; }, 2500);
-  if (memorialTaps >= 4) { // 4 быстрых тапа — как по живой курице
-    memorialTaps = 0;
-    document.getElementById('memorialModal').classList.remove('show');
-    secretMenuReveal();
-    return;
-  }
   memorialOpen();
 }
 
 function memorialBackdropClick(ev) { if (ev.target === ev.currentTarget) ev.currentTarget.classList.remove('show'); }
+
+/* тык в курицу — просто анимация (секретное меню с ключом удалено вместе с «Хранилищем файлов») */
+function pokeChicken() {
+  const el = document.getElementById('chickenEmoji');
+  el.style.transform = 'scale(1.25) rotate(8deg)';
+  setTimeout(() => { el.style.transform = ''; }, 200);
+}
 
 // ============ КАЛЬКУЛЯТОР ДОХОДА ============
 const CALC_KEY = 'income_tracker_calc_v1';
@@ -1475,9 +1383,9 @@ function calcDefaults() {
 }
 function calcReadInputs() {
   return {
-    avgShift: parseFloat(document.getElementById('calcAvgShift').value) || 0,
-    shiftsWeek: parseFloat(document.getElementById('calcShiftsWeek').value) || 0,
-    hoursShift: parseFloat(document.getElementById('calcHoursShift').value) || 0
+    avgShift: numFrom(document.getElementById('calcAvgShift').value) || 0,
+    shiftsWeek: numFrom(document.getElementById('calcShiftsWeek').value) || 0,
+    hoursShift: numFrom(document.getElementById('calcHoursShift').value) || 0
   };
 }
 function calcRecalc() {
@@ -1533,9 +1441,9 @@ function escapeHtml(s) {
 }
 function addGame() {
   const name = (document.getElementById('gameName').value || '').trim();
-  const real = parseFloat(document.getElementById('gameReal').value) || 0;
-  const target = parseFloat(document.getElementById('gameTarget').value) || 0;
-  const grinded = parseFloat(document.getElementById('gameGrinded').value) || 0;
+  const real = numFrom(document.getElementById('gameReal').value) || 0;
+  const target = numFrom(document.getElementById('gameTarget').value) || 0;
+  const grinded = numFrom(document.getElementById('gameGrinded').value) || 0;
   if (!name) return alert('Укажи название игры');
   if (target <= 0) return alert('Укажи, сколько часов нужно накрутить');
   games.push({ id: Date.now(), name, real, target, grinded });
@@ -1556,11 +1464,53 @@ function removeGame(id) {
 function setGameField(id, field, value) {
   const g = games.find(x => x.id === id);
   if (!g) return;
-  const v = parseFloat(value);
+  const v = numFrom(value);
   if (isNaN(v) || v < 0) { renderHours(); return; }
   g[field] = v;
   saveGames();
   renderHours();
+}
+// Живое обновление при вводе: пишет значение и пересчитывает цифры,
+// НЕ пересобирая список (поле ввода не теряет фокус)
+function gameFieldLive(id, field, value) {
+  const g = games.find(x => x.id === id);
+  if (!g) return;
+  const v = numFrom(value);
+  if (isNaN(v) || v < 0) return;
+  g[field] = v;
+  saveGames();
+  refreshGrindRow(g);
+}
+function refreshGrindRow(g) {
+  const grinded = g.grinded || 0, target = g.target || 0;
+  const pct = target > 0 ? Math.min(100, grinded / target * 100) : 0;
+  const left = Math.max(0, target - grinded);
+  const steamTotal = (g.real || 0) + grinded;
+  const done = target > 0 && grinded >= target;
+  const fill = document.getElementById('grFill' + g.id);
+  if (fill) fill.style.width = pct + '%';
+  const setTxt = (tid, txt) => { const el = document.getElementById(tid); if (el) el.textContent = txt; };
+  setTxt('grPct' + g.id, pct.toFixed(1) + '%');
+  setTxt('grName' + g.id, '🎮 ' + g.name + (done ? ' ✅' : ''));
+  setTxt('grGrnd' + g.id, fmtF(grinded, 1) + ' / ' + fmtF(target, 1) + ' ч');
+  setTxt('grLeft' + g.id, fmtF(left, 1) + ' ч');
+  setTxt('grSteam' + g.id, fmtF(steamTotal, 1) + ' ч');
+  refreshGrindTotals();
+}
+function refreshGrindTotals() {
+  const planTotal = games.reduce((s, g) => s + (g.target || 0), 0);
+  const doneTotal = games.reduce((s, g) => s + (g.grinded || 0), 0);
+  const realTotal = games.reduce((s, g) => s + (g.real || 0), 0);
+  const pctAll = planTotal > 0 ? Math.min(100, doneTotal / planTotal * 100) : 0;
+  const fill = document.getElementById('grindTotalFill');
+  if (fill) fill.style.width = pctAll + '%';
+  const setTxt = (tid, txt) => { const el = document.getElementById(tid); if (el) el.textContent = txt; };
+  setTxt('grindTotalText', pctAll.toFixed(1) + '%');
+  setTxt('grindGamesCount', String(games.length));
+  setTxt('grindPlanTotal', fmtF(planTotal, 1));
+  setTxt('grindDoneTotal', fmtF(doneTotal, 1));
+  setTxt('grindLeftTotal', fmtF(Math.max(0, planTotal - doneTotal), 1));
+  setTxt('grindSteamTotal', fmtF(realTotal + doneTotal, 1));
 }
 function applyGrind(id, delta) {
   const g = games.find(x => x.id === id);
@@ -1573,8 +1523,8 @@ function applyGrind(id, delta) {
 }
 function addGrind(id) {
   const el = document.getElementById('grindInput' + id);
-  const val = parseFloat(el.value);
-  if (isNaN(val) || val === 0) return alert('Введи, сколько часов накрутил (например 2.5)');
+  const val = numFrom(el.value);
+  if (isNaN(val) || val === 0) return alert('Введи, сколько часов накрутил (например 2.5 или 2,5)');
   applyGrind(id, val);
   el.value = '';
 }
@@ -1595,17 +1545,17 @@ function renderHours() {
     card.className = 'card';
     card.innerHTML = `
       <div class="header-row">
-        <h3>🎮 ${escapeHtml(g.name)} ${done ? '✅' : ''}</h3>
+        <h3 id="grName${g.id}">🎮 ${escapeHtml(g.name)} ${done ? '✅' : ''}</h3>
         <span class="del" onclick="removeGame(${g.id})">×</span>
       </div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div><div class="progress-text">${pct.toFixed(1)}%</div></div>
-      <div class="stat"><span>Реальные часы в Steam:</span><input class="num-in" type="number" step="0.1" min="0" value="${g.real || 0}" onchange="setGameField(${g.id},'real',this.value)"></div>
-      <div class="stat"><span>План накрутки, ч:</span><input class="num-in" type="number" step="0.1" min="0" value="${target}" onchange="setGameField(${g.id},'target',this.value)"></div>
-      <div class="stat"><span>Накручено:</span><b>${fmtF(grinded,1)} / ${fmtF(target,1)} ч</b></div>
-      <div class="stat"><span>Осталось накрутить:</span><b>${fmtF(left,1)} ч</b></div>
-      <div class="stat"><span>Итого в Steam (реал + накрут):</span><b>${fmtF(steamTotal,1)} ч</b></div>
+      <div class="progress-bar"><div class="progress-fill" id="grFill${g.id}" style="width:${pct}%"></div><div class="progress-text" id="grPct${g.id}">${pct.toFixed(1)}%</div></div>
+      <div class="stat"><span>Реальные часы в Steam:</span><input class="num-in" type="text" inputmode="decimal" value="${g.real || 0}" oninput="gameFieldLive(${g.id},'real',this.value)" onchange="setGameField(${g.id},'real',this.value)"></div>
+      <div class="stat"><span>План накрутки, ч:</span><input class="num-in" type="text" inputmode="decimal" value="${target}" oninput="gameFieldLive(${g.id},'target',this.value)" onchange="setGameField(${g.id},'target',this.value)"></div>
+      <div class="stat"><span>Накручено:</span><b id="grGrnd${g.id}">${fmtF(grinded,1)} / ${fmtF(target,1)} ч</b></div>
+      <div class="stat"><span>Осталось накрутить:</span><b id="grLeft${g.id}">${fmtF(left,1)} ч</b></div>
+      <div class="stat"><span>Итого в Steam (реал + накрут):</span><b id="grSteam${g.id}">${fmtF(steamTotal,1)} ч</b></div>
       <div class="row" style="margin-top:8px">
-        <input type="number" id="grindInput${g.id}" placeholder="Сколько накрутил, ч" step="0.1">
+        <input type="text" inputmode="decimal" id="grindInput${g.id}" placeholder="Сколько накрутил, ч (2.5 или 2,5)">
         <button class="small" onclick="addGrind(${g.id})">Прибавить</button>
       </div>
       <div class="quick-btns" style="margin-top:2px">
@@ -1621,17 +1571,7 @@ function renderHours() {
   if (games.length === 0) {
     list.innerHTML = '<div class="card"><div class="muted" style="text-align:center;padding:8px">Игр пока нет. Добавь первую игру выше 👆</div></div>';
   }
-  const planTotal = games.reduce((s,g) => s + (g.target || 0), 0);
-  const doneTotal = games.reduce((s,g) => s + (g.grinded || 0), 0);
-  const realTotal = games.reduce((s,g) => s + (g.real || 0), 0);
-  const pctAll = planTotal > 0 ? Math.min(100, doneTotal / planTotal * 100) : 0;
-  document.getElementById('grindTotalFill').style.width = pctAll + '%';
-  document.getElementById('grindTotalText').textContent = pctAll.toFixed(1) + '%';
-  document.getElementById('grindGamesCount').textContent = games.length;
-  document.getElementById('grindPlanTotal').textContent = fmtF(planTotal, 1);
-  document.getElementById('grindDoneTotal').textContent = fmtF(doneTotal, 1);
-  document.getElementById('grindLeftTotal').textContent = fmtF(Math.max(0, planTotal - doneTotal), 1);
-  document.getElementById('grindSteamTotal').textContent = fmtF(realTotal + doneTotal, 1);
+  refreshGrindTotals();
 }
 
 // ============ КОПИЛКА: ЦЕЛИ И АЧИВКИ ============
@@ -1639,7 +1579,7 @@ const WISH_EMOJIS = ['🎧','🎮','👟','🖥️','📱','⌚','🚲','🎒','
 function saveWishes() { localStorage.setItem(WISHES_KEY, JSON.stringify(wishes)); }
 function setWishEmoji(e) { document.getElementById('wishEmoji').value = e; }
 function saveGoalFromPiggy() {
-  const g = parseFloat(document.getElementById('piggyGoalInput').value);
+  const g = numFrom(document.getElementById('piggyGoalInput').value);
   const d = document.getElementById('piggyDeadlineInput').value;
   if (!g || g <= 0) return alert('Укажи сумму главной цели');
   if (!d) return alert('Укажи дедлайн');
@@ -1653,7 +1593,7 @@ function saveGoalFromPiggy() {
 function addWish() {
   const emoji = (document.getElementById('wishEmoji').value || '').trim() || '🎯';
   const name = (document.getElementById('wishName').value || '').trim();
-  const price = parseFloat(document.getElementById('wishPrice').value) || 0;
+  const price = numFrom(document.getElementById('wishPrice').value) || 0;
   if (!name) return alert('Придумай название цели (например «Наушники»)');
   if (price <= 0) return alert('Укажи цену цели');
   wishes.push({ id: Date.now(), emoji, name, price, saved: 0, bought: false, boughtDate: null,
@@ -1709,7 +1649,7 @@ function topUpWish(id, amount) {
 function addWishTopUp(id) {
   const el = document.getElementById('wishInput' + id);
   if (!el) return;
-  const val = parseFloat(el.value);
+  const val = numFrom(el.value);
   if (isNaN(val) || val <= 0) return alert('Введи сумму больше нуля (например 500)');
   topUpWish(id, val);
   el.value = '';
@@ -1783,7 +1723,7 @@ function eventPace(ev, raw, today) {
 }
 function addEvent() {
   const type = document.getElementById('eventType').value;
-  const target = parseFloat(document.getElementById('eventTarget').value) || 0;
+  const target = numFrom(document.getElementById('eventTarget').value) || 0;
   const reward = (document.getElementById('eventReward').value || '').trim();
   const deadline = document.getElementById('eventDeadline').value;
   if (!target || target <= 0) return alert('Укажи, сколько нужно выполнить');
@@ -2145,7 +2085,7 @@ function renderPiggy() {
         <div class="stat"><span>Цена в часах работы:</span><b>${fullHrs > 0 ? fmtF(fullHrs, 0) + ' ' + hoursWord(fullHrs) : '—'}</b></div>
         <div class="stat"><span>При темпе ${fmt(pacePerMonth)} ₽/мес:</span><b>${eta}</b></div>
         <div class="row" style="margin-top:8px">
-          <input type="number" id="wishInput${w.id}" placeholder="Отложить, ₽" step="1" min="0">
+          <input type="text" inputmode="decimal" id="wishInput${w.id}" placeholder="Отложить, ₽">
           <button class="small" onclick="addWishTopUp(${w.id})">Отложить</button>
         </div>
         <div class="quick-btns" style="margin-top:2px">
@@ -2312,8 +2252,14 @@ const REMIND_TEXTS = [
   'Не дай стрику погаснуть — отметь день 🔥',
 ];
 
-function remindSupported() { return 'Notification' in window; }
-function remindPermission() { return remindSupported() ? Notification.permission : 'unsupported'; }
+function remindSupported() { return APP_MODE || ('Notification' in window); }
+function remindPermission() {
+  if (APP_MODE) {
+    try { return (Android.canNotify && Android.canNotify() === 'granted') ? 'granted' : 'denied'; }
+    catch (e) { return 'denied'; }
+  }
+  return remindSupported() ? Notification.permission : 'unsupported';
+}
 function isStandalone() {
   return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 }
@@ -2328,9 +2274,11 @@ function renderRemind() {
   const el = document.getElementById('remindStatus');
   let txt;
   if (perm === 'unsupported') txt = '⚠️ Браузер не умеет уведомления — попробуй Chrome';
-  else if (perm === 'denied') txt = '🚫 Заблокировано — разреши уведомления в настройках сайта (🔒 в адресной строке)';
+  else if (perm === 'denied') txt = APP_MODE
+      ? '🚫 Разреши Копилке уведомления в системном окне (Настройки → Приложения → Копилка)'
+      : '🚫 Заблокировано — разреши уведомления в настройках сайта (🔒 в адресной строке)';
   else if (remind.enabled) {
-    txt = '🔔 Включено на ' + remind.time;
+    txt = '🔔 Включено на ' + remind.time + (APP_MODE ? ' · будильник приложения' : '');
     if (localStorage.getItem(REMIND_LAST_KEY) === todayStr()) txt += ' · сегодня уже напомнило';
     else if (marked) txt += ' · день уже отмечен — не побеспокоит';
   } else txt = '🔕 Выключено';
@@ -2339,11 +2287,37 @@ function renderRemind() {
   const t = document.getElementById('remindTime');
   if (document.activeElement !== t) t.value = remind.time;
 }
-function saveRemind() { localStorage.setItem(REMIND_KEY, JSON.stringify(remind)); renderRemind(); }
+function saveRemind() {
+  localStorage.setItem(REMIND_KEY, JSON.stringify(remind));
+  renderRemind();
+  syncAppReminder();
+}
+// Ставит/снимает нативный будильник в Android-приложении
+// (работает даже если приложение закрыто)
+function syncAppReminder() {
+  if (!APP_MODE) return;
+  try {
+    if (remind.enabled) Android.setReminder(remind.time);
+    else Android.clearReminder();
+  } catch (e) {
+    try { showToast('⚠️ Будильник не поставлен: ' + e); } catch (e2) {}
+  }
+}
 
 async function toggleReminder() {
   if (remind.enabled) { remind.enabled = false; saveRemind(); showToast('🔕 Напоминание выключено'); return; }
   if (!remindSupported()) { showToast('⚠️ Уведомления не поддерживаются этим браузером'); return; }
+  if (APP_MODE) {
+    let perm = remindPermission();
+    if (perm !== 'granted') {
+      try { perm = await Android.notifPerm(); } catch (e) { perm = 'denied'; }
+    }
+    if (perm !== 'granted') { showToast('🔒 Разреши уведомления в системном окне — и включи ещё раз'); renderRemind(); return; }
+    remind.enabled = true;
+    saveRemind();
+    showToast('🔔 Будильник поставлен на ' + remind.time);
+    return;
+  }
   let perm = Notification.permission;
   if (perm === 'default') {
     try { perm = await Notification.requestPermission(); } catch (e) { perm = 'denied'; }
@@ -2367,6 +2341,15 @@ function remindDue(now) {
 }
 function fireRemind(test) {
   const body = REMIND_TEXTS[Math.floor(Math.random() * REMIND_TEXTS.length)];
+  if (APP_MODE) {
+    let res = '';
+    try { res = Android.notify('Копилка — отметь день!', body); } catch (e) { res = 'err: ' + e; }
+    if (!res || res === 'ok') {
+      if (!test) { localStorage.setItem(REMIND_LAST_KEY, todayStr()); renderRemind(); }
+      showToast('🔔 ' + body);
+    } else showToast('⚠️ ' + res);
+    return;
+  }
   const opts = { body: body, icon: PIG_ICON, tag: 'kopilka-remind', renotify: true, silent: !soundEnabled(), vibrate: [200, 100, 200] };
   const fallback = () => {
     try {
@@ -2384,9 +2367,13 @@ function fireRemind(test) {
   if (!test) { localStorage.setItem(REMIND_LAST_KEY, todayStr()); renderRemind(); }
   showToast('🔔 ' + body);
 }
-function checkRemind() { if (remindDue()) fireRemind(false); }
+function checkRemind() {
+  if (APP_MODE) return; // в приложении напоминание шлёт нативный будильник — не дублируем
+  if (remindDue()) fireRemind(false);
+}
 function testNotification() {
   if (!remindSupported()) { showToast('⚠️ Уведомления не поддерживаются'); return; }
+  if (APP_MODE) { fireRemind(true); return; }
   if (Notification.permission !== 'granted') { toggleReminder(); return; }
   fireRemind(true);
 }
@@ -2397,6 +2384,12 @@ window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; sh
 function renderInstall() {
   const btn = document.getElementById('installBtn');
   const st = document.getElementById('installStatus');
+  if (APP_MODE) {
+    btn.textContent = '📱 Ты в приложении';
+    btn.disabled = true;
+    st.textContent = 'Это приложение Копилка: напоминания приходят даже при закрытом приложении';
+    return;
+  }
   if (isStandalone()) {
     btn.textContent = '✅ Приложение установлено';
     btn.disabled = true;
@@ -2532,6 +2525,61 @@ function exportData() {
 }
 function exportAll() { exportData(); }
 
+// ===== Файл переноса (kopilka-transfer_*.json) принимают все пути импорта =====
+function transferIsFile(parsed) { return !!(parsed && parsed.app === 'kopilka-transfer' && parsed.keys); }
+function transferApplyKeys(keys) {
+  let n = 0;
+  for (const k in keys) {
+    if (Object.prototype.hasOwnProperty.call(keys, k)) {
+      try { localStorage.setItem(k, String(keys[k])); n++; } catch (e) {}
+    }
+  }
+  return n;
+}
+function transferFinish(n) {
+  showToast('✅ Перенесено блоков: ' + n);
+  setTimeout(() => { location.reload(); }, 800);
+}
+
+// ===== Универсальный импорт: понимаем и копии СТАРОЙ ПК-версии (1.4) =====
+// Запись в приложении: earned УЖЕ включает чаевые (earned = заработок + чаевые).
+// В старых файлах ПК-версии заработок и чаевые шли отдельными полями — склеиваем.
+function entryFromAny(o, i) {
+  if (o === null || typeof o !== 'object' || Array.isArray(o)) return null;
+  const g = (...names) => { for (let k = 0; k < names.length; k++) { const v = o[names[k]]; if (v !== undefined && v !== null && v !== '') return v; } return undefined; };
+  const date = String(g('date', 'дата', 'day') || '').trim();
+  const hours = numFrom(g('hours', 'часы', 'h')) || 0;
+  const earned0 = numFrom(g('earned', 'заработок', 'money', 'amount', 'earn')) || 0;
+  const tip = numFrom(g('tip', 'tips', 'чаевые')) || 0;
+  const orders = Math.round(numFrom(g('orders', 'заказы'))) || 0;
+  let category = String(g('category', 'категория') || '').trim();
+  const gift = o.gift === true || o.gift === 'true' || o.gift === 1 || o.подарок === true || category === 'Подарок';
+  if (!category) category = gift ? 'Подарок' : 'Курьер';
+  if (!date && !hours && !earned0 && !tip) return null; // пустышка — пропускаем
+  const stamp = Date.now() + i;
+  return {
+    id: (typeof o.id === 'number' && o.id) ? o.id : stamp,
+    date: date || todayStr(),
+    hours: hours,
+    earned: earned0 + tip, // чаевые входят в доход дня, как в приложении
+    tip: tip > 0 ? tip : undefined,
+    orders: orders || undefined,
+    category: category,
+    gift: gift,
+    createdAt: (typeof o.createdAt === 'number' && o.createdAt) ? o.createdAt : stamp
+  };
+}
+// Запись, уже в формате приложения (earned — число, дата ГГГГ-ММ-ДД) — не трогаем
+function entryFix(e, i) {
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return e;
+  const native = typeof e.earned === 'number' && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(e.date);
+  return native ? e : (entryFromAny(e, i) || e);
+}
+function entriesFromAny(list, combine) {
+  const arr = Array.isArray(list) ? list : [];
+  return arr.map(combine ? entryFromAny : entryFix).filter(Boolean);
+}
+
 function importData(ev) {
   const file = ev.target.files[0];
   if (!file) return;
@@ -2539,28 +2587,48 @@ function importData(ev) {
   reader.onload = e => {
     try {
       const data = JSON.parse(e.target.result);
-      if (data.entries) entries = data.entries;
-      if (data.settings) settings = data.settings;
-      if (data.feeds) feeds = data.feeds;
-      if (data.drops) drops = data.drops;
-      if (data.games) games = data.games;
-      if (data.wishes) wishes = data.wishes;
-      if (data.events) { events = data.events; cancelEditEvent(); }
-      saveIncome();
-      saveFeeds();
-      saveDrops();
-      saveGames();
-      saveWishes();
-      saveEvents();
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-      document.getElementById('weeklyPlanInput').value = settings.weeklyPlan || 3500;
-      document.getElementById('piggyGoalInput').value = settings.goal;
-      document.getElementById('piggyDeadlineInput').value = settings.deadline;
-      renderIncome();
-      renderPiggy();
-      renderChicken();
-      renderHours();
-      showToast('✅ Данные загружены');
+      if (data && data.app === 'kopilka-secret') {
+        alert('🔐 Этот файл зашифрован. Восстанови его через «🔐 Секретная папка» — кнопка восстановления внутри самого хранилища.');
+        return;
+      }
+      if (transferIsFile(data)) { transferFinish(transferApplyKeys(data.keys)); return; }
+      if (Array.isArray(data)) {
+        // «Голый» массив записей — копия от старой ПК-версии (1.4) или другой программы
+        const list = entriesFromAny(data, true);
+        if (!list.length) { alert('Файл прочитан, но записей в нём не нашлось.\nПроверь, что это копия Копилки (.json с записями).'); return; }
+        entries = list;
+        saveIncome();
+        renderIncome();
+        updateEvents();
+        showToast('✅ Восстановлено записей: ' + list.length);
+        return;
+      }
+      if (data && typeof data === 'object' && (data.entries || data.settings || data.feeds || data.drops || data.games || data.wishes || data.events)) {
+        if (data.entries) entries = entriesFromAny(data.entries, false);
+        if (data.settings) settings = data.settings;
+        if (data.feeds) feeds = data.feeds;
+        if (data.drops) drops = data.drops;
+        if (data.games) games = data.games;
+        if (data.wishes) wishes = data.wishes;
+        if (data.events) { events = data.events; cancelEditEvent(); }
+        saveIncome();
+        saveFeeds();
+        saveDrops();
+        saveGames();
+        saveWishes();
+        saveEvents();
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        document.getElementById('weeklyPlanInput').value = settings.weeklyPlan || 3500;
+        document.getElementById('piggyGoalInput').value = settings.goal;
+        document.getElementById('piggyDeadlineInput').value = settings.deadline;
+        renderIncome();
+        renderPiggy();
+        renderChicken();
+        renderHours();
+        showToast('✅ Данные загружены');
+        return;
+      }
+      alert('Это не похоже на файл Копилки.\n\nПодходит любой из:\n• файл переноса (kopilka-transfer_*.json)\n• резервная копия (tracker_backup_*.json)\n• копия старой ПК-версии (массив записей .json)');
     } catch(err) {
       alert('Ошибка загрузки: файл повреждён');
     }
@@ -2634,10 +2702,8 @@ function renderVault() {
           '<div class="file-btns">' +
           '<button class="ghost mini-btn" onclick="vaultRestore(' + sv.id + ')" title="Восстановить">♻️</button>' +
           '<button class="ghost mini-btn" onclick="vaultDownload(' + sv.id + ')" title="Скачать шифрованный файл">📤</button>' +
-          '<button class="ghost mini-btn" onclick="vaultPush(' + sv.id + ')" title="Загрузить на GitHub">☁️</button>' +
           '<button class="ghost mini-btn" onclick="vaultDelete(' + sv.id + ')" title="Удалить">🗑</button></div></div>').join('');
     vaultShow('open');
-    vaultRenderCloud();
     return;
   }
   if (!store) {
@@ -2735,11 +2801,13 @@ function vaultImportFileClick() { document.getElementById('vaultImportFile').cli
 async function vaultImport(ev) {
   const file = ev.target.files[0];
   ev.target.value = '';
-  if (!file || !vaultKeyObj) return;
+  if (!file) return;
   const reader = new FileReader();
   reader.onload = async e => {
     try {
       const parsed = JSON.parse(e.target.result);
+      if (transferIsFile(parsed)) { transferFinish(transferApplyKeys(parsed.keys)); return; } // файл переноса — работает даже без кода хранилища
+      if (!vaultKeyObj) return;
       let data;
       if (parsed && parsed.app === 'kopilka-secret' && parsed.blob) {
         const fileKey = await vaultDeriveKey(vaultPinCache, parsed.salt);
@@ -2795,7 +2863,7 @@ function vaultRemove() {
   showToast('❌ Хранилище удалено');
 }
 
-// ============ ОБЛАКО GITHUB (закрытый репозиторий) ============
+// ============ 📲 ФАЙЛ ПЕРЕНОСА (kopilka-transfer_*.json) ============
 /* ============ 📲 Файл переноса: скачивается через экран #transfer,
    который открывает само Android-приложение (кнопка — только в нём) ==== */
 function transferCollect() {
@@ -2810,14 +2878,8 @@ function transferExport(silent) {
   const keys = transferCollect();
   const n = Object.keys(keys).length;
   if (!n) { alert('Нет данных для переноса — сначала заведи записи в Копилке.'); return; }
-  const ghOk = !!keys['income_tracker_gh_v1'];
-  const extras = [ghOk ? 'подключение к GitHub' : '',
-                  keys['income_tracker_vault_v1'] ? 'шифрованные копии' : '',
-                  keys['kopilka_filekey_v1'] ? 'ключ Секретной папки' : '',
-                  keys['income_tracker_fv_v1'] ? 'хранилище файлов' : ''].filter(Boolean).join(', ');
-  if (!silent && !confirm('В файл переноса войдут ВСЕ данные Копилки (' + n + ' блоков' + (extras ? ': ' + extras : '') + ').'
-      + (ghOk ? '\n⚠️ Файл содержит токен GitHub — не передавай его никому.' : '')
-      + '\nСкачать?')) return;
+  const extras = [keys['income_tracker_vault_v1'] ? 'шифрованные копии' : ''].filter(Boolean).join(', ');
+  if (!silent && !confirm('В файл переноса войдут ВСЕ данные Копилки (' + n + ' блоков' + (extras ? ': ' + extras : '') + ').\nСкачать?')) return;
   const payload = { v: 1, app: 'kopilka-transfer', ts: new Date().toISOString(), count: n, keys: keys };
   const bl = new Blob([JSON.stringify(payload)], { type: 'application/json' });
   const url = URL.createObjectURL(bl);
@@ -2831,556 +2893,13 @@ function transferExport(silent) {
   showToast('📲 Файл скачан (' + n + ' блоков). Открой приложение Копилка → выбери файл.');
 }
 
-const GH_KEY = 'income_tracker_gh_v1';
-let ghLoadedOnce = false;
-let ghBusy = false;
-function ghCfg() { try { return JSON.parse(localStorage.getItem(GH_KEY) || 'null'); } catch (err) { return null; } }
-function ghConnected() { const c = ghCfg(); return !!(c && c.user && c.repo && c.token); }
-function ghB64(str) { return btoa(unescape(encodeURIComponent(str))); }
-function ghUnb64(b64) { return decodeURIComponent(escape(atob(String(b64).replace(/\n/g, '')))); }
-function ghBase() {
-  const c = ghCfg();
-  return 'https://api.github.com/repos/' + c.user + '/' + c.repo + '/contents' + (c.dir ? '/' + c.dir.replace(/^\/+|\/+$/g, '') : '');
-}
-function ghSize(n) { return n < 1024 ? n + ' Б' : n < 1048576 ? (n / 1024).toFixed(1) + ' КБ' : (n / 1048576).toFixed(2) + ' МБ'; }
-async function ghReq(url, method, body) {
-  const c = ghCfg();
-  const res = await fetch(url, {
-    method: method,
-    headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + c.token, 'X-GitHub-Api-Version': '2022-11-28' },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  let j = null;
-  try { j = await res.json(); } catch (err) { j = null; }
-  if (!res.ok) {
-    const raw = (j && j.message) || ('HTTP ' + res.status);
-    let msg = raw;
-    if (res.status === 401) msg = 'токен неверный или устарел (401)';
-    else if (res.status === 404) msg = 'репозиторий/папка не найдены (404) — проверь логин, имя репозитория и доступ токена к нему';
-    else if (res.status === 403 && /rate limit/i.test(raw)) msg = 'лимит запросов GitHub, попробуй позже';
-    throw new Error(msg);
-  }
-  return j;
-}
-async function ghTryGet(url) {
-  try {
-    const c = ghCfg();
-    const res = await fetch(url, { headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + c.token } });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (err) { return null; }
-}
-async function ghPutFile(name, text) {
-  const c = ghCfg();
-  const ex = await ghTryGet(ghBase() + '/' + encodeURIComponent(name) + '?ref=' + encodeURIComponent(c.branch || 'main'));
-  const body = { message: 'Kopilka: копия ' + name, content: ghB64(text), branch: c.branch || 'main' };
-  if (ex && ex.sha) body.sha = ex.sha;
-  return await ghReq(ghBase() + '/' + encodeURIComponent(name), 'PUT', body);
-}
-async function ghReadFile(name) {
-  const c = ghCfg();
-  const j = await ghReq(ghBase() + '/' + encodeURIComponent(name) + '?ref=' + encodeURIComponent(c.branch || 'main'), 'GET');
-  return ghUnb64(j.content);
-}
-async function ghDeleteFile(name, sha) {
-  const c = ghCfg();
-  await ghReq(ghBase() + '/' + encodeURIComponent(name), 'DELETE', { message: 'Kopilka: удалить ' + name, sha: sha, branch: c.branch || 'main' });
-}
-async function ghListFiles() {
-  const c = ghCfg();
-  const j = await ghReq(ghBase() + '?ref=' + encodeURIComponent(c.branch || 'main'), 'GET');
-  if (!Array.isArray(j)) throw new Error('папка недоступна');
-  return j.filter(f => f.type === 'file' && /\.json$/i.test(f.name));
-}
-function vaultGhOpenSetup() {
-  const c = ghCfg() || {};
-  document.getElementById('ghUser').value = c.user || '';
-  document.getElementById('ghRepo').value = c.repo || '';
-  document.getElementById('ghBranch').value = c.branch || 'main';
-  document.getElementById('ghDir').value = c.dir || 'kopilka-backups';
-  document.getElementById('ghToken').value = c.token || '';
-  document.getElementById('ghSetupMsg').textContent = '';
-  document.getElementById('ghSetup').style.display = 'block';
-}
-function ghCloseSetup() {
-  document.getElementById('ghSetup').style.display = 'none';
-  vaultRenderCloud(true);
-}
-async function ghSaveSetup() {
-  const msg = document.getElementById('ghSetupMsg');
-  const user = document.getElementById('ghUser').value.trim();
-  const repo = document.getElementById('ghRepo').value.trim();
-  const branch = document.getElementById('ghBranch').value.trim() || 'main';
-  const dir = document.getElementById('ghDir').value.trim() || 'kopilka-backups';
-  const token = document.getElementById('ghToken').value.trim();
-  if (!user || !repo || !token) { msg.textContent = '✗ Заполни логин, репозиторий и токен'; return; }
-  localStorage.setItem(GH_KEY, JSON.stringify({ user: user, repo: repo, branch: branch, dir: dir, token: token }));
-  msg.textContent = 'Проверяю подключение…';
-  try {
-    const info = await ghReq('https://api.github.com/repos/' + user + '/' + repo, 'GET');
-    if (info.private) {
-      ghLoadedOnce = false;
-      ghCloseSetup();
-      showToast('☁️ GitHub подключён: ' + info.full_name);
-    } else {
-      msg.textContent = '⚠️ Подключилось, но репозиторий ОТКРЫТЫЙ. Сделай закрытым: Settings → General → Danger Zone → Change visibility → Private, затем нажми «Сохранить и проверить» ещё раз.';
-    }
-  } catch (err) {
-    msg.textContent = '✗ ' + err.message;
-  }
-}
-function ghDisconnect() {
-  if (!confirm('Отключить облако GitHub? Файлы в репозитории останутся на месте.')) return;
-  localStorage.removeItem(GH_KEY);
-  ghLoadedOnce = false;
-  vaultRenderCloud(true);
-  showToast('☁️ Облако отключено');
-}
-async function vaultRenderCloud(force) {
-  const box = document.getElementById('ghCloud');
-  if (!box || !vaultKeyObj) return;
-  if (!ghConnected()) {
-    ghLoadedOnce = false;
-    box.innerHTML = '<div class="muted" style="margin:0 0 6px">☁️ Облако не подключено — копии живут только на этом устройстве.</div><button class="secondary" onclick="vaultGhOpenSetup()">⚙️ Подключить GitHub</button>';
-    return;
-  }
-  if (ghLoadedOnce && !force) return;
-  if (document.getElementById('ghSetup').style.display === 'block') return;
-  const c = ghCfg();
-  const head = escapeHtml(c.user + '/' + c.repo) + (c.dir ? '<span class="muted">/' + escapeHtml(c.dir) + '</span>' : '');
-  box.innerHTML = '<div class="muted gh-status" style="margin:0 0 6px">☁️ GitHub: ' + head + ' — загружаю…</div><div class="gh-list" style="margin-bottom:6px"></div>' +
-    '<div class="row"><button class="ghost" onclick="vaultCloudRefresh()">🔄 Обновить</button><button class="ghost" onclick="vaultGhOpenSetup()">⚙️ Настройки</button><button class="ghost" onclick="ghDisconnect()">✖ Отключить</button></div>';
-  try {
-    const files = await ghListFiles();
-    const list = box.querySelector('.gh-list');
-    if (!list) return;
-    box.querySelector('.gh-status').textContent = '☁️ GitHub: ' + c.user + '/' + c.repo + (c.dir ? '/' + c.dir : '') + ' — файлов: ' + files.length;
-    list.innerHTML = files.length === 0
-      ? '<div class="muted" style="margin:4px 0">Пока пусто — нажми «☁️ Копия в GitHub».</div>'
-      : files.map(f =>
-          '<div class="file-row"><div class="file-name">📄 ' + escapeHtml(f.name) + ' <span class="muted">· ' + ghSize(f.size) + '</span></div>' +
-          '<div class="file-btns">' +
-          '<button class="ghost mini-btn" onclick="vaultCloudRestore(\'' + f.name + '\')" title="Восстановить из облака">♻️</button>' +
-          '<button class="ghost mini-btn" onclick="vaultCloudDownload(\'' + f.name + '\')" title="Скачать с GitHub">📤</button>' +
-          '<button class="ghost mini-btn" onclick="vaultCloudDelete(\'' + f.name + '\',\'' + f.sha + '\')" title="Удалить с GitHub">🗑</button></div></div>').join('');
-    ghLoadedOnce = true;
-  } catch (err) {
-    ghLoadedOnce = false;
-    box.querySelector('.gh-status').textContent = '☁️ GitHub: ошибка — ' + err.message;
-  }
-}
-function vaultCloudRefresh() { vaultRenderCloud(true); }
-function ghCloudFileName(tsMs) {
-  const d = new Date(tsMs);
-  const pad = n => String(n).padStart(2, '0');
-  return 'kopilka_' + localDateStr(d) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.json';
-}
-async function vaultCloudSave() {
-  if (!vaultKeyObj) return;
-  if (!ghConnected()) { vaultGhOpenSetup(); return; }
-  if (ghBusy) return;
-  ghBusy = true;
-  try {
-    const store = vaultLoad();
-    const blob = await vaultEnc(vaultKeyObj, snapshotData());
-    const now = Date.now();
-    const name = ghCloudFileName(now);
-    const payload = { v: 1, app: 'kopilka-secret', ts: new Date(now).toISOString(), salt: store.salt, blob: blob };
-    const text = JSON.stringify(payload, null, 2);
-    if (text.length > 900 * 1024) throw new Error('файл больше 900 КБ — GitHub API не примет');
-    await ghPutFile(name, text);
-    showToast('☁️ Копия загружена на GitHub');
-    await vaultRenderCloud(true);
-  } catch (err) {
-    alert('Не удалось загрузить копию на GitHub: ' + err.message);
-  }
-  ghBusy = false;
-}
-async function vaultPush(id) {
-  if (!vaultKeyObj) return;
-  if (!ghConnected()) { vaultGhOpenSetup(); return; }
-  const store = vaultLoad();
-  const sv = (store.saves || []).find(s => s.id === id);
-  if (!sv) return;
-  try {
-    const payload = { v: 1, app: 'kopilka-secret', ts: new Date(sv.ts).toISOString(), salt: store.salt, blob: sv.blob };
-    await ghPutFile(ghCloudFileName(sv.ts), JSON.stringify(payload, null, 2));
-    showToast('☁️ Копия загружена на GitHub');
-    await vaultRenderCloud(true);
-  } catch (err) {
-    alert('Не удалось загрузить на GitHub: ' + err.message);
-  }
-}
-async function vaultCloudRestore(name) {
-  if (!confirm('Восстановить данные из файла ' + name + ' с GitHub? Текущие записи будут заменены.')) return;
-  try {
-    const text = await ghReadFile(name);
-    const parsed = JSON.parse(text);
-    let data;
-    if (parsed && parsed.app === 'kopilka-secret' && parsed.blob) {
-      try {
-        const fileKey = await vaultDeriveKey(vaultPinCache, parsed.salt);
-        data = await vaultDec(fileKey, parsed.blob);
-      } catch (e1) {
-        const oldPin = prompt('Файл зашифрован другим кодом. Введи код этого файла (4 цифры):');
-        if (oldPin === null) return;
-        const k2 = await vaultDeriveKey(oldPin.trim(), parsed.salt);
-        data = await vaultDec(k2, parsed.blob);
-      }
-    } else if (parsed && parsed.entries) {
-      data = parsed; // незашифрованный JSON-бэкап из облака — тоже можно восстановить
-    } else return alert('Это не файл сохранения Копилки');
-    vaultApplyData(data);
-    showToast('♻️ Восстановлено с GitHub');
-  } catch (err) {
-    alert('Не удалось восстановить (неверный код, файл повреждён или ошибка сети): ' + err.message);
-  }
-}
-async function vaultCloudDownload(name) {
-  try {
-    const text = await ghReadFile(name);
-    const bl = new Blob([text], { type: 'application/json' });
-    const url = URL.createObjectURL(bl);
-    const a = document.createElement('a');
-    a.href = url; a.download = name; a.click();
-    URL.revokeObjectURL(url);
-    showToast('📤 Файл скачан с GitHub');
-  } catch (err) {
-    alert('Не удалось скачать: ' + err.message);
-  }
-}
-async function vaultCloudDelete(name, sha) {
-  if (!confirm('Удалить ' + name + ' с GitHub?')) return;
-  try {
-    await ghDeleteFile(name, sha);
-    showToast('🗑 Удалено с GitHub');
-    await vaultRenderCloud(true);
-  } catch (err) {
-    alert('Не удалось удалить: ' + err.message);
-  }
-}
+/* ☁️ Облачное сохранение (GitHub) заменено заглушкой — в планах резервная копия
+   на любой NAS-сервер (WebDAV/SMB). Локальные шифрованные копии продолжают работать.
+   «Хранилище файлов» (Секретная папка) удалено: конфиг с токеном и ключ шифрования
+   стираются из localStorage при запуске. */
+try { ['income_tracker_gh_v1', 'income_tracker_fv_v1', 'kopilka_filekey_v1'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); } catch (e) {}
 
-// ============ СЕКРЕТНОЕ МЕНЮ (4 тапа по курице) и КЛЮЧ ШИФРОВАНИЯ ============
-const FILEKEY_STORE = 'kopilka_filekey_v1';
-let chickenTaps = 0, chickenTapTimer = null, secretKeyShown = false;
-function fileKeyGet() { return localStorage.getItem(FILEKEY_STORE) || ''; }
-function fileKeySet(k) { localStorage.setItem(FILEKEY_STORE, k); }
-function fileKeyGenerate() {
-  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // без похожих O, 0, 1, I
-  const arr = crypto.getRandomValues(new Uint8Array(20));
-  let s = '';
-  for (let i = 0; i < 20; i++) s += abc[arr[i] % abc.length];
-  return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8, 12) + '-' + s.slice(12, 16) + '-' + s.slice(16, 20);
-}
-function pokeChicken() {
-  const el = document.getElementById('chickenEmoji');
-  el.style.transform = 'scale(1.25) rotate(8deg)';
-  setTimeout(() => { el.style.transform = ''; }, 200);
-  chickenTaps++;
-  clearTimeout(chickenTapTimer);
-  chickenTapTimer = setTimeout(() => { chickenTaps = 0; }, 2500);
-  if (chickenTaps >= 4) {
-    chickenTaps = 0;
-    secretMenuReveal();
-  }
-}
-function secretMenuReveal() {
-  const card = document.getElementById('secretMenuCard');
-  if (!card) return;
-  if (card.style.display === 'block') {
-    card.style.display = 'none';
-    showToast('🗝 Секретное меню скрыто');
-    return;
-  }
-  card.style.display = 'block';
-  if (!fileKeyGet()) fileKeySet(fileKeyGenerate());
-  secretMenuRender();
-  switchTab('hours');
-  setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'end' }), 100);
-  showToast('🗝 Секретное меню открыто');
-}
-function secretMenuRender() {
-  const k = fileKeyGet();
-  const box = document.getElementById('secretKeyBox');
-  box.textContent = secretKeyShown ? k : '••••-••••-••••-••••-••••';
-  document.getElementById('secretKeyToggleBtn').textContent = secretKeyShown ? '🙈 Скрыть' : '👁 Показать';
-}
-function secretKeyToggle() { secretKeyShown = !secretKeyShown; secretMenuRender(); }
-async function secretKeyCopy() {
-  const k = fileKeyGet();
-  try {
-    await navigator.clipboard.writeText(k);
-    showToast('📋 Ключ скопирован');
-  } catch (err) {
-    prompt('Скопируй ключ вручную (удерживай, чтобы выделить):', k);
-  }
-}
-function secretKeyCustom() {
-  const cur = fileKeyGet();
-  const k = prompt('Введи свой ключ шифрования (минимум 8 символов).\n\nВНИМАНИЕ: если в Секретной папке уже есть файлы, а ты поменяешь ключ — старые файлы не расшифровать!\n\nЗапиши новый ключ в надёжное место.', cur);
-  if (k === null) return;
-  const t = k.trim();
-  if (t.length < 8) return alert('Ключ слишком короткий — минимум 8 символов');
-  fileKeySet(t);
-  secretMenuRender();
-  fvSyncMeta();
-  showToast('🗝 Ключ обновлён — запиши его!');
-}
 
-// ============ СЕКРЕТНАЯ ПАПКА (любые файлы в GitHub, шифрованные) ============
-const FV_STORE = 'income_tracker_fv_v1';
-let fvUnlocked = false, fvBusy = false, fvListCache = null;
-function fvCfg() { try { return JSON.parse(localStorage.getItem(FV_STORE) || 'null'); } catch (err) { return null; } }
-function fvConnected() { const c = fvCfg(); return !!(c && c.user && c.repo && c.token); }
-function fvBase() {
-  const c = fvCfg();
-  return 'https://api.github.com/repos/' + c.user + '/' + c.repo + '/contents' + (c.dir ? '/' + c.dir.replace(/^\/+|\/+$/g, '') : '');
-}
-async function fvReq(url, method, body, raw) {
-  const c = fvCfg();
-  const headers = { 'Accept': raw ? 'application/vnd.github.raw' : 'application/vnd.github+json', 'Authorization': 'Bearer ' + c.token, 'X-GitHub-Api-Version': '2022-11-28' };
-  const res = await fetch(url, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined });
-  if (raw) {
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return await res.arrayBuffer();
-  }
-  let j = null;
-  try { j = await res.json(); } catch (err) { j = null; }
-  if (!res.ok) {
-    const rawMsg = (j && j.message) || ('HTTP ' + res.status);
-    let msg = rawMsg;
-    if (res.status === 401) msg = 'токен неверный или устарел (401)';
-    else if (res.status === 404) msg = 'репозиторий/папка не найдены (404) — проверь имя репозитория и доступ токена к нему';
-    else if (res.status === 403 && /rate limit/i.test(rawMsg)) msg = 'лимит запросов GitHub, попробуй позже';
-    throw new Error(msg);
-  }
-  return j;
-}
-async function fvKeyHash(k) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kopilka-filekey:' + k));
-  return vaultB64(new Uint8Array(d)).replace(/=+$/, '');
-}
-async function fvSyncMeta() {
-  if (!fvConnected() || !fileKeyGet()) return;
-  try {
-    const c = fvCfg();
-    const check = await fvKeyHash(fileKeyGet());
-    const metaBody = { message: 'Kopilka: meta', content: ghB64(JSON.stringify({ v: 1, check: check })), branch: c.branch || 'main' };
-    const ex = await (async () => { try { const j = await fvReq(fvBase() + '/' + encodeURIComponent('_meta.json') + '?ref=' + encodeURIComponent(c.branch || 'main'), 'GET'); return j && j.sha; } catch (e) { return null; } })();
-    if (ex) metaBody.sha = ex;
-    await fvReq(fvBase() + '/' + encodeURIComponent('_meta.json'), 'PUT', metaBody);
-  } catch (err) { /* не критично */ }
-}
-function fvToggle() {
-  const gate = document.getElementById('fvGate'), panel = document.getElementById('fvPanel');
-  if (fvUnlocked) {
-    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-  } else {
-    gate.style.display = gate.style.display === 'none' ? 'block' : 'none';
-    if (gate.style.display === 'block') document.getElementById('fvKeyInput').focus();
-  }
-}
-async function fvUnlock() {
-  const k = document.getElementById('fvKeyInput').value.trim();
-  if (!k) return alert('Введи ключ шифрования');
-  const stored = fileKeyGet();
-  if (stored && k !== stored) return alert('Неверный ключ');
-  if (!stored) {
-    // на этом устройстве ключ ещё не сохранён — сверяем с меткой в репозитории, если он подключён
-    const c = fvCfg();
-    if (c && c.user && c.repo && c.token) {
-      try {
-        const j = await fvReq(fvBase() + '/' + encodeURIComponent('_meta.json') + '?ref=' + encodeURIComponent(c.branch || 'main'), 'GET');
-        const meta = JSON.parse(ghUnb64(j.content));
-        if (meta && meta.check && meta.check !== await fvKeyHash(k)) return alert('Неверный ключ');
-      } catch (err) { /* нет метки — примем ключ как новый */ }
-    }
-    fileKeySet(k);
-    fvSyncMeta();
-  }
-  fvUnlocked = true;
-  document.getElementById('fvKeyInput').value = '';
-  document.getElementById('fvGate').style.display = 'none';
-  document.getElementById('fvPanel').style.display = 'block';
-  await fvRender();
-}
-function fvLock() {
-  fvUnlocked = false;
-  document.getElementById('fvPanel').style.display = 'none';
-  showToast('🔒 Секретная папка закрыта');
-}
-function fvRefresh() { if (fvUnlocked) fvRender(); }
-function fvIcon(name) {
-  const n = name.toLowerCase();
-  if (/\.(png|jpe?g|gif|webp|bmp|heic|svg)$/.test(n)) return '🖼';
-  if (/\.(mp4|mov|avi|mkv|webm|3gp)$/.test(n)) return '🎬';
-  if (/\.(mp3|wav|ogg|m4a|flac)$/.test(n)) return '🎵';
-  if (/\.(docx?|rtf|odt|pages)$/.test(n)) return '📝';
-  if (/\.(xlsx?|csv|ods)$/.test(n)) return '📊';
-  if (/\.(pdf)$/.test(n)) return '📕';
-  if (/\.(zip|rar|7z|tar|gz)$/.test(n)) return '📦';
-  if (/\.(exe|apk|dmg|msi)$/.test(n)) return '⚙️';
-  return '📄';
-}
-async function fvListFiles() {
-  const c = fvCfg();
-  try {
-    const j = await fvReq(fvBase() + '?ref=' + encodeURIComponent(c.branch || 'main'), 'GET');
-    if (!Array.isArray(j)) throw new Error('папка недоступна');
-    fvListCache = j.filter(f => f.type === 'file' && !f.name.startsWith('_'));
-  } catch (err) {
-    if (/404/.test(err.message)) { fvListCache = []; } else { throw err; }
-  }
-  return fvListCache;
-}
-async function fvRender() {
-  const main = document.getElementById('fvMain'), setup = document.getElementById('fvSetup');
-  if (!fvConnected()) { setup.style.display = 'block'; main.style.display = 'none'; return; }
-  setup.style.display = 'none'; main.style.display = 'block';
-  const c = fvCfg();
-  const status = main.querySelector('.fv-status');
-  status.textContent = '🗂 GitHub: ' + c.user + '/' + c.repo + (c.dir ? '/' + c.dir : '') + ' — загружаю…';
-  document.getElementById('fvList').innerHTML = '';
-  try {
-    const files = await fvListFiles();
-    status.textContent = '🗂 GitHub: ' + c.user + '/' + c.repo + (c.dir ? '/' + c.dir : '') + ' — файлов: ' + files.length;
-    document.getElementById('fvList').innerHTML = files.length === 0
-      ? '<div class="muted" style="margin:4px 0">Пока пусто — нажми «➕ Добавить файлы».</div>'
-      : files.map((f, i) =>
-          '<div class="file-row"><div class="file-name">' + fvIcon(f.name) + ' ' + escapeHtml(f.name) + ' <span class="muted">· ' + ghSize(f.size) + '</span></div>' +
-          '<div class="file-btns">' +
-          '<button class="ghost mini-btn" onclick="fvDownload(' + i + ')" title="Скачать и расшифровать">📤</button>' +
-          '<button class="ghost mini-btn" onclick="fvDelete(' + i + ')" title="Удалить с GitHub">🗑</button></div></div>').join('');
-  } catch (err) {
-    status.textContent = '🗂 GitHub: ошибка — ' + err.message;
-  }
-}
-async function fvMakePayload(file) {
-  const buf = new Uint8Array(await file.arrayBuffer());
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode('kopilka-file:' + fileKeyGet()), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 120000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, buf));
-  return JSON.stringify({ v: 1, app: 'kopilka-vault-file', name: file.name, mime: file.type || 'application/octet-stream', size: file.size, ts: new Date().toISOString(), salt: vaultB64(salt), iv: vaultB64(iv), blob: vaultB64(ct) });
-}
-async function fvUpload(ev) {
-  const files = Array.from(ev.target.files || []);
-  ev.target.value = '';
-  if (!files.length || !fvUnlocked || fvBusy) return;
-  fvBusy = true;
-  const prog = document.getElementById('fvProgress');
-  let ok = 0, fail = 0, skip = 0;
-  try {
-    let existing = {};
-    try { (await fvListFiles()).forEach(f => { existing[f.name] = f.sha; }); } catch (err) {}
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      prog.textContent = '⏳ Шифрую и загружаю ' + (i + 1) + '/' + files.length + ': ' + f.name + (f.size >= 1048576 ? ' (' + Math.round(f.size / 1048576) + ' МБ)' : '') + '…';
-      if (f.size > 30 * 1024 * 1024 && !confirm('Файл ' + f.name + ' — ' + Math.round(f.size / 1048576) + ' МБ. Такой большой файл на телефоне может не загрузиться (не хватит памяти), а на GitHub будет качаться долго. Продолжить?')) { skip++; continue; }
-      try {
-        if (f.size > 90 * 1024 * 1024) throw new Error('файл больше 90 МБ — GitHub принимает файлы только до 100 МБ');
-        const payload = await fvMakePayload(f);
-        const body = { message: 'Kopilka: файл ' + f.name, content: ghB64(payload), branch: fvCfg().branch || 'main' };
-        if (existing[f.name]) body.sha = existing[f.name];
-        await fvReq(fvBase() + '/' + encodeURIComponent(f.name), 'PUT', body);
-        ok++;
-      } catch (err) {
-        fail++;
-        alert('✗ ' + f.name + ': ' + err.message);
-      }
-    }
-    prog.textContent = '';
-    if (ok || skip) showToast('☁️ Загружено файлов: ' + ok + (fail ? ' · с ошибкой: ' + fail : '') + (skip ? ' · пропущено: ' + skip : ''));
-    await fvRender();
-  } finally {
-    fvBusy = false;
-  }
-}
-async function fvDownload(i) {
-  const f = (fvListCache || [])[i];
-  if (!f || fvBusy) return;
-  fvBusy = true;
-  const prog = document.getElementById('fvProgress');
-  prog.textContent = '⏳ Скачиваю и расшифровываю: ' + f.name + '…';
-  try {
-    const buf = await fvReq(fvBase() + '/' + encodeURIComponent(f.name) + '?ref=' + encodeURIComponent(fvCfg().branch || 'main'), 'GET', null, true);
-    const parsed = JSON.parse(new TextDecoder().decode(buf));
-    if (!parsed || parsed.app !== 'kopilka-vault-file' || !parsed.blob) throw new Error('неизвестный формат файла');
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode('kopilka-file:' + fileKeyGet()), 'PBKDF2', false, ['deriveKey']);
-    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: vaultUnb64(parsed.salt), iterations: 120000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: vaultUnb64(parsed.iv) }, key, vaultUnb64(parsed.blob));
-    const bl = new Blob([pt], { type: parsed.mime || 'application/octet-stream' });
-    const url = URL.createObjectURL(bl);
-    const a = document.createElement('a');
-    a.href = url; a.download = parsed.name || f.name; a.click();
-    URL.revokeObjectURL(url);
-    showToast('📤 Файл расшифрован и скачан');
-  } catch (err) {
-    alert('Не удалось скачать/расшифровать: ' + err.message);
-  }
-  prog.textContent = '';
-  fvBusy = false;
-}
-async function fvDelete(i) {
-  const f = (fvListCache || [])[i];
-  if (!f) return;
-  if (!confirm('Удалить ' + f.name + ' с GitHub? Восстановить нельзя.')) return;
-  try {
-    await fvReq(fvBase() + '/' + encodeURIComponent(f.name), 'DELETE', { message: 'Kopilka: удалить ' + f.name, sha: f.sha, branch: fvCfg().branch || 'main' });
-    showToast('🗑 Удалено с GitHub');
-    await fvRender();
-  } catch (err) {
-    alert('Не удалось удалить: ' + err.message);
-  }
-}
-function fvOpenSetup() {
-  const c = fvCfg() || {};
-  document.getElementById('fvUser').value = c.user || '';
-  document.getElementById('fvRepo').value = c.repo || '';
-  document.getElementById('fvBranch').value = c.branch || 'main';
-  document.getElementById('fvDir').value = c.dir || 'secret-files';
-  document.getElementById('fvToken').value = c.token || '';
-  document.getElementById('fvSetupMsg').textContent = '';
-  document.getElementById('fvSetup').style.display = 'block';
-  document.getElementById('fvMain').style.display = 'none';
-}
-function fvCloseSetup() {
-  document.getElementById('fvSetup').style.display = 'none';
-  fvRender();
-}
-async function fvSaveSetup() {
-  const msg = document.getElementById('fvSetupMsg');
-  const user = document.getElementById('fvUser').value.trim();
-  const repo = document.getElementById('fvRepo').value.trim();
-  const branch = document.getElementById('fvBranch').value.trim() || 'main';
-  const dir = document.getElementById('fvDir').value.trim() || 'secret-files';
-  const token = document.getElementById('fvToken').value.trim();
-  if (!user || !repo || !token) { msg.textContent = '✗ Заполни логин, репозиторий и токен'; return; }
-  localStorage.setItem(FV_STORE, JSON.stringify({ user: user, repo: repo, branch: branch, dir: dir, token: token }));
-  msg.textContent = 'Проверяю подключение…';
-  try {
-    const info = await fvReq('https://api.github.com/repos/' + user + '/' + repo, 'GET');
-    if (!info.private) {
-      msg.textContent = '⚠️ Подключилось, но репозиторий ОТКРЫТЫЙ. Сделай закрытым: Settings → General → Danger Zone → Change visibility → Private, затем нажми «Сохранить и проверить» ещё раз.';
-      return;
-    }
-    await fvSyncMeta();
-    showToast('🗂 Секретная папка подключена: ' + info.full_name);
-    await fvRender();
-  } catch (err) {
-    msg.textContent = '✗ ' + err.message;
-  }
-}
-function fvDisconnect() {
-  if (!confirm('Отключить репозиторий от Секретной папки? Сами файлы останутся на GitHub.')) return;
-  localStorage.removeItem(FV_STORE);
-  fvListCache = null;
-  fvRender();
-  showToast('✖ Репозиторий отключён');
-}
-
-// ============ ИНИЦИАЛИЗАЦИЯ ============
 document.getElementById('date').value = todayStr();
 document.getElementById('feedDate').value = todayStr();
 document.getElementById('weeklyPlanInput').value = settings.weeklyPlan || 3500;
@@ -3408,6 +2927,7 @@ setInterval(checkDateRollover, 60000);
 document.addEventListener('visibilitychange', checkDateRollover);
 
 renderRemind();
+syncAppReminder(); // перепоставляем нативный будильник при каждом открытии
 renderInstall();
 applyThemeColor();
 checkRemind(); // если время напоминания уже прошло, а день не отмечен — напомнить сразу при открытии
@@ -3426,7 +2946,7 @@ calcInit();
 <div id="transferOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:rgba(23,14,28,.94);padding:20px;overflow:auto">
   <div class="card" style="max-width:430px;margin:36px auto">
     <h3>📲 Перенос данных в приложение</h3>
-    <div class="muted" style="margin-bottom:10px">Ты пришёл сюда из Android-приложения Копилка. Скачай файл переноса — в него войдут ВСЕ данные: записи, цели, события, Секретная папка и подключение к GitHub. <b>Не передавай файл никому</b> — в нём токен GitHub.</div>
+    <div class="muted" style="margin-bottom:10px">Ты пришёл сюда из Android-приложения Копилка. Скачай файл переноса — в него войдут ВСЕ данные: записи, цели, корм, события и настройки. <b>Не передавай файл никому</b> — это твой файл сохранения.</div>
     <button onclick="transferOverlayGo()">📥 Скачать файл переноса</button>
     <div class="muted" id="transferOverlayMsg" style="margin-top:8px">Потом вернись в приложение Копилка и нажми «📂 Выбрать файл».</div>
     <button class="ghost" style="margin-top:8px" onclick="transferOverlayClose()">Закрыть</button>
@@ -3465,6 +2985,103 @@ function transferOverlayGo() {
     setTimeout(check, 250);
   }
 })();
+</script>
+<script>
+/* [KOPILKA ANDROID] blob-скачивания → нативный диалог «Сохранить как» */
+(function(){
+'use strict';
+if(!window.Android || !Android.downloadFile) return;
+var origClick = HTMLAnchorElement.prototype.click;
+HTMLAnchorElement.prototype.click = function(){
+  try{
+    var dl = this.getAttribute && this.getAttribute('download');
+    if (dl && typeof this.href === 'string' && this.href.indexOf('blob:') === 0){
+      var self = this;
+      fetch(this.href).then(function(r){ return r.blob(); }).then(function(b){
+        var fr = new FileReader();
+        fr.onload = function(){
+          try{
+            var b64 = String(fr.result).split(',')[1] || '';
+            Android.downloadFile(String(dl), b64, b.type || 'application/octet-stream');
+          }catch(e){
+            try{ showToast('❌ Не удалось сохранить файл: ' + e); }catch(e2){}
+          }
+        };
+        fr.readAsDataURL(b);
+      }).catch(function(){ origClick.call(self); });
+      return;
+    }
+  }catch(e){}
+  origClick.call(this);
+};
+console.log('%c[KOPILKA ANDROID] download-shim установлен','color:#2ecc71;font-weight:bold');
+})();
+</script>
+<script>
+/* [KOPILKA ANDROID v1.1] приём файла переноса (kopilka-transfer.json) */
+window.KOPILKA_ANDROID_ACCEPT = function(b64){
+  try{
+    var bin = atob(String(b64 || ''));
+    var u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    var parsed = JSON.parse(new TextDecoder('utf-8').decode(u8));
+    if (parsed && parsed.app === 'kopilka-transfer' && parsed.keys) {
+      var n = 0;
+      for (var k in parsed.keys) {
+        if (Object.prototype.hasOwnProperty.call(parsed.keys, k)) {
+          try { localStorage.setItem(k, String(parsed.keys[k])); n++; } catch(e){}
+        }
+      }
+      try { showToast('✅ Перенесено блоков: ' + n); } catch(e){}
+      setTimeout(function(){ location.reload(); }, 700);
+      return 'ok';
+    }
+    if (parsed && parsed.app === 'kopilka-secret') {
+      try { showToast('🔐 Файл зашифрован — импортируй через «Секретную папку» в приложении'); } catch(e){}
+      return 'encrypted';
+    }
+    if (Array.isArray(parsed)) {
+      /* «Голый» массив записей — копия от старой ПК-версии (1.4) */
+      var list0 = [];
+      for (var i0 = 0; i0 < parsed.length; i0++) {
+        var en0 = entryFromAny(parsed[i0], i0);
+        if (en0) list0.push(en0);
+      }
+      if (!list0.length) {
+        try { showToast('❌ Файл прочитан, но записей в нём не нашлось'); } catch(e){}
+        return 'unknown';
+      }
+      try { localStorage.setItem('income_tracker_v2', JSON.stringify(list0)); } catch(e){}
+      try { showToast('✅ Восстановлено записей: ' + list0.length); } catch(e){}
+      setTimeout(function(){ location.reload(); }, 700);
+      return 'ok';
+    }
+    if (parsed && parsed.entries) {
+      /* обычный незашифрованный JSON-бэкап — восстановим то, что в нём есть */
+      var map = { entries:'income_tracker_v2', settings:'income_tracker_settings_v2',
+                  feeds:'income_tracker_feed_v1', drops:'income_tracker_drops_v1',
+                  games:'income_tracker_games_v1', wishes:'income_tracker_wishes_v1',
+                  events:'income_tracker_events_v1' };
+      var n2 = 0;
+      for (var f in map) {
+        if (Object.prototype.hasOwnProperty.call(map, f) && parsed[f] !== undefined) {
+          var val = parsed[f];
+          if (f === 'entries') val = entriesFromAny(val, false);
+          localStorage.setItem(map[f], JSON.stringify(val)); n2++;
+        }
+      }
+      try { showToast('✅ Восстановлено блоков: ' + n2); } catch(e){}
+      setTimeout(function(){ location.reload(); }, 700);
+      return 'ok';
+    }
+    try { showToast('❌ Это не файл переноса Копилки'); } catch(e){}
+    return 'unknown';
+  }catch(e){
+    try { showToast('❌ Не удалось прочитать файл: ' + e); } catch(e2){}
+    return 'error';
+  }
+};
+console.log('%c[KOPILKA ANDROID] transfer-import готов','color:#2ecc71;font-weight:bold');
 </script>
 </body>
 </html>
